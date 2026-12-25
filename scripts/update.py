@@ -2,7 +2,7 @@
 """모두의 재정 OpenAPI(TotalProjectCost)에서 총사업비현황을 받아 data/total-project-cost.json을 만든다.
 인증키는 환경변수 OPENFISCAL_KEY로만 받는다. 표준 라이브러리만 쓴다.
 검산을 통과하지 못하면 아무것도 저장하지 않고 실패로 끝낸다."""
-import datetime, json, os, sys, time, urllib.parse, urllib.request
+import datetime, http.cookiejar, json, os, sys, time, urllib.parse, urllib.request
 
 API = "https://openapi.openfiscaldata.go.kr/TotalProjectCost"
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "total-project-cost.json")
@@ -32,15 +32,29 @@ def parse(o):
     return r
 
 
+JAR = http.cookiejar.CookieJar()
+WEB = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(JAR))
+WEB.addheaders = [("User-Agent", "regional-budget-map/1.0 (+https://github.com/economistkyul/regional-budget-map)"),
+                  ("Accept", "application/json")]
+
+
+def where(e):
+    """이동 위치에서 키가 든 질의문을 빼고 경로만 남긴다."""
+    loc = (getattr(e, "headers", None) or {}).get("Location")
+    if not loc: return ""
+    u = urllib.parse.urlsplit(loc)
+    return f"이동={u.scheme}://{u.netloc}{u.path[:60]} 쿠키={sorted(c.name for c in JAR)}"
+
+
 def fetch(key, year, page):
     q = urllib.parse.urlencode(dict(Key=key, Type="json", pIndex=page, pSize=SIZE, FSCL_YY=year))
     why = ""
     for i in range(3):
         try:
-            with urllib.request.urlopen(f"{API}?{q}", timeout=40) as res:
+            with WEB.open(f"{API}?{q}", timeout=40) as res:
                 return json.loads(res.read().decode("utf-8"))
         except Exception as e:  # 주소에 키가 들어 있으므로 예외 내용은 종류만 남긴다
-            why = f"{type(e).__name__} {getattr(e, 'code', '')} {type(getattr(e, 'reason', None)).__name__}"
+            why = f"{type(e).__name__} {getattr(e, 'code', '')} {type(getattr(e, 'reason', None)).__name__} {where(e)}"
             time.sleep(3 * (i + 1))
     raise ApiError(f"{year}년 접속 실패: {why}")
 
