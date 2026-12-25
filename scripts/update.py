@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""모두의 재정 OpenAPI(TotalProjectCost)에서 총사업비현황을 받아 data/total-project-cost.json을 만든다.
+인증키는 환경변수 OPENFISCAL_KEY로만 받는다. 표준 라이브러리만 쓴다.
+검산을 통과하지 못하면 아무것도 저장하지 않고 실패로 끝낸다."""
+import datetime, json, os, sys, time, urllib.parse, urllib.request
+
+API = "https://openapi.openfiscaldata.go.kr/TotalProjectCost"
+OUT = os.path.join(os.path.dirname(__file__), "..", "data", "total-project-cost.json")
+CLASSES = ["토목", "건축", "R&D", "정보화"]
+# 2026-12-25 누리집 화면에서 확인한 합계(백만 원). 단위 판별과 검산에 쓴다.
+ANCHOR = {2015: 253507579, 2020: 234986832, 2025: 315818234}
+FIRST, SIZE = 2008, 1000
+
+
+class ApiError(Exception):
+    pass
+
+
+def parse(o):
+    """응답에서 (행 목록, 전체 건수, 결과 코드, 메시지)를 찾는다."""
+    r = dict(rows=[], total=None, code=None, msg=None)
+    def walk(x):
+        if isinstance(x, list):
+            for v in x: walk(v)
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                if k == "row": r["rows"] += v if isinstance(v, list) else [v]
+                elif k == "list_total_count": r["total"] = int(v)
+                elif k == "CODE": r["code"], r["msg"] = str(v), str(x.get("MESSAGE", ""))
+                else: walk(v)
+    walk(o)
+    return r
+
+
+def fetch(key, year, page):
+    q = urllib.parse.urlencode(dict(Key=key, Type="json", pIndex=page, pSize=SIZE, FSCL_YY=year))
+    why = ""
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(f"{API}?{q}", timeout=40) as res:
+                return json.loads(res.read().decode("utf-8"))
+        except Exception as e:  # 주소에 키가 들어 있으므로 예외 내용은 종류만 남긴다
+            why = f"{type(e).__name__} {getattr(e, 'code', '')} {type(getattr(e, 'reason', None)).__name__}"
+            time.sleep(3 * (i + 1))
+    raise ApiError(f"{year}년 접속 실패: {why}")
+
+
+def year_rows(key, year, get=fetch):
+    rows, page = [], 1
+    while True:
+        r = parse(get(key, year, page))
+        if not r["rows"]:
+            if r["code"] and r["code"].startswith("ERROR"):
+                raise ApiError(f"{year}년 {r['code']} {r['msg']}")
+            break
+        rows += r["rows"]
+        if r["total"] is None: raise ApiError(f"{year}년 전체 건수가 응답에 없음")
+        if len(rows) >= r["total"]:
+            if len(rows) != r["total"]: raise ApiError(f"{year}년 {r['total']}건 중 {len(rows)}건")
+            break
+        page += 1
+    return rows
+
+
+def num(v):
+    return float(str(v if v not in (None, "") else 0).replace(",", ""))
+
+
+def build(by_year):
+    raw = {y: sum(num(x.get("TBCOST")) for x in r) for y, r in by_year.items()}
+    ok = [s for s in (1, 1e-3, 1e-6) if all(y in raw and abs(raw[y] * s / a - 1) < .02 for y, a in ANCHOR.items())]
+    if len(ok) != 1:
+        raise ApiError(f"검산 실패: 확인된 합계와 맞지 않음 { {y: raw.get(y) for y in ANCHOR} }")
+    s, years = ok[0], []
+    for y, r in sorted(by_year.items()):
+        c = dict.fromkeys(CLASSES, 0.0)
+        for x in r:
+            k = str(x.get("TBCOST_BZ_TY_LCLS_NM", "")).strip()
+            if k not in c: raise ApiError(f"{y}년 모르는 사업유형: {k!r}")
+            c[k] += num(x.get("TBCOST")) * s
+        years.append(dict(year=y, count=len(r), **{k: round(v) for k, v in c.items()}))
+    last = max(by_year)
+    top = {k: [dict(name=x.get("TBCOST_NM"), ministry=x.get("OFFC_NM"), cost=round(num(x.get("TBCOST")) * s))
+               for x in sorted((x for x in by_year[last] if str(x.get("TBCOST_BZ_TY_LCLS_NM", "")).strip() == k),
+                               key=lambda x: -num(x.get("TBCOST")))[:10]] for k in ("토목", "건축")}
+    return dict(unit="백만원", source="모두의 재정 OpenAPI TotalProjectCost", topYear=last, years=years, top=top)
+
+
+def main():
+    key = os.environ.get("OPENFISCAL_KEY", "").strip()
+    if not key:
+        sys.exit("OPENFISCAL_KEY가 없습니다. Settings > Secrets and variables > Actions 에 등록하세요.")
+    try:
+        got = {}
+        for y in range(FIRST, datetime.date.today().year + 1):
+            r = year_rows(key, y)
+            print(f"{y}년 {len(r)}건")
+            if r: got[y] = r
+        new = build(got)
+    except ApiError as e:
+        sys.exit(f"갱신하지 않음. {e}")
+    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
+    if {k: v for k, v in old.items() if k != "updated"} == new:
+        return print("바뀐 자료 없음")
+    new["updated"] = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date().isoformat()
+    json.dump(new, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("저장함")
+
+
+if __name__ == "__main__":
+    main()

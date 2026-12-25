@@ -1,0 +1,27 @@
+name: 총사업비 자료 갱신
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 5 * *' # 매월 5일 10:23 (한국시간)
+permissions:
+  contents: write
+concurrency:
+  group: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: 수집기 시험
+        run: python3 scripts/test_update.py
+      - name: 자료 수집과 검산
+        env:
+          OPENFISCAL_KEY: ${{ secrets.OPENFISCAL_KEY }}
+        run: python3 scripts/update.py
+      - name: 바뀐 자료 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || { git commit -m "총사업비 자료 갱신 $(date +%F)"; git push; }
