@@ -143,6 +143,7 @@ def main():
     if {k: v for k, v in old.items() if k != "updated"} == new:
         return print("바뀐 자료 없음")
     new["updated"] = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date().isoformat()
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(new, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("저장함")
 
