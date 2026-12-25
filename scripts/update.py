@@ -49,8 +49,16 @@ def where(e):
 TRACE = {}  # 마지막 응답의 모양(값과 키는 남기지 않음)
 
 
+def decode(body):
+    """이 API는 JSON을 문자열로 한 번 더 감싸 보내므로 풀릴 때까지 푼다."""
+    o = json.loads(body)
+    for _ in range(2):
+        if isinstance(o, str): o = json.loads(o)
+    return o
+
+
 def shape(body):
-    try: o = json.loads(body)
+    try: o = decode(body)
     except ValueError: return "JSON 아님"
     r = parse(o)
     return f"{list(o)[:5] if isinstance(o, dict) else type(o).__name__} {r['code']} {r['msg']} 전체={r['total']} 행={len(r['rows'])}"
@@ -66,7 +74,7 @@ def fetch(key, year, page):
                 final = urllib.parse.urlsplit(res.geturl())
                 TRACE.update(status=res.status, path=final.path, params=sorted(urllib.parse.parse_qs(final.query)),
                              type=res.headers.get("Content-Type"), size=len(body), shape=shape(body))
-                return json.loads(body)
+                return decode(body)
         except Exception as e:  # 주소에 키가 들어 있으므로 예외 내용은 종류만 남긴다
             why = f"{type(e).__name__} {getattr(e, 'code', '')} {type(getattr(e, 'reason', None)).__name__} {where(e)}"
             time.sleep(3 * (i + 1))

@@ -18,6 +18,10 @@ class T(unittest.TestCase):
     def test_units(self):
         for m in (1, 1000, 1000000):
             d = u.build(good(m)); self.assertEqual(d["years"][-1]["건축"], 100); self.assertEqual(d["kinds"]["건축"][0]["cost"], 100)
+    def test_double_json(self):
+        import json
+        o = resp([row(2025, "토목", 1)], 1)
+        self.assertEqual(u.decode(json.dumps(json.dumps(o))), o); self.assertEqual(u.decode(json.dumps(o)), o)
     def test_mismatch(self):
         g = good(1); g[2025][0]["TBCOST"] *= .8
         with self.assertRaises(u.ApiError): u.build(g)
