@@ -46,13 +46,27 @@ def where(e):
     return f"이동={u.scheme}://{u.netloc}{u.path[:60]} 쿠키={sorted(c.name for c in JAR)}"
 
 
+TRACE = {}  # 마지막 응답의 모양(값과 키는 남기지 않음)
+
+
+def shape(body):
+    try: o = json.loads(body)
+    except ValueError: return "JSON 아님"
+    r = parse(o)
+    return f"{list(o)[:5] if isinstance(o, dict) else type(o).__name__} {r['code']} {r['msg']} 전체={r['total']} 행={len(r['rows'])}"
+
+
 def fetch(key, year, page):
     q = urllib.parse.urlencode(dict(Key=key, Type="json", pIndex=page, pSize=SIZE, FSCL_YY=year))
     why = ""
     for i in range(3):
         try:
             with WEB.open(f"{API}?{q}", timeout=40) as res:
-                return json.loads(res.read().decode("utf-8"))
+                body = res.read().decode("utf-8", "replace")
+                final = urllib.parse.urlsplit(res.geturl())
+                TRACE.update(status=res.status, path=final.path, params=sorted(urllib.parse.parse_qs(final.query)),
+                             type=res.headers.get("Content-Type"), size=len(body), shape=shape(body))
+                return json.loads(body)
         except Exception as e:  # 주소에 키가 들어 있으므로 예외 내용은 종류만 남긴다
             why = f"{type(e).__name__} {getattr(e, 'code', '')} {type(getattr(e, 'reason', None)).__name__} {where(e)}"
             time.sleep(3 * (i + 1))
@@ -93,11 +107,14 @@ def build(by_year):
             if k not in c: raise ApiError(f"{y}년 모르는 사업유형: {k!r}")
             c[k] += num(x.get("TBCOST")) * s
         years.append(dict(year=y, count=len(r), **{k: round(v) for k, v in c.items()}))
-    last = max(by_year)
-    top = {k: [dict(name=x.get("TBCOST_NM"), ministry=x.get("OFFC_NM"), cost=round(num(x.get("TBCOST")) * s))
-               for x in sorted((x for x in by_year[last] if str(x.get("TBCOST_BZ_TY_LCLS_NM", "")).strip() == k),
-                               key=lambda x: -num(x.get("TBCOST")))[:10]] for k in ("토목", "건축")}
-    return dict(unit="백만원", source="모두의 재정 OpenAPI TotalProjectCost", topYear=last, years=years, top=top)
+    last, kinds = max(by_year), {}
+    for x in by_year[last]:
+        k = str(x.get("TBCOST_BZ_TY_LCLS_NM", "")).strip()
+        g = kinds.setdefault(k, {}).setdefault(str(x.get("TBCOST_BZ_TY_MCLS_NM") or "미분류").strip(), [0, 0.0])
+        g[0] += 1; g[1] += num(x.get("TBCOST")) * s
+    kinds = {k: [dict(name=n, count=c, cost=round(v)) for n, (c, v) in sorted(kinds.get(k, {}).items(), key=lambda t: -t[1][1])]
+             for k in ("건축", "토목")}
+    return dict(unit="백만원", source="모두의 재정 OpenAPI TotalProjectCost", kindYear=last, years=years, kinds=kinds)
 
 
 def main():
@@ -106,10 +123,11 @@ def main():
         sys.exit("OPENFISCAL_KEY가 없습니다. Settings > Secrets and variables > Actions 에 등록하세요.")
     try:
         got = {}
-        for y in range(FIRST, datetime.date.today().year + 1):
+        for y in [max(ANCHOR)] + [y for y in range(FIRST, datetime.date.today().year + 1) if y != max(ANCHOR)]:
             r = year_rows(key, y)
             print(f"{y}년 {len(r)}건")
             if r: got[y] = r
+            elif y in ANCHOR: raise ApiError(f"자료가 있어야 할 {y}년이 비어 있음. 응답: {TRACE}")
         new = build(got)
     except ApiError as e:
         sys.exit(f"갱신하지 않음. {e}")
