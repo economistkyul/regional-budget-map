@@ -36,7 +36,9 @@ jobs:
         env:
           COST: ${{ steps.cost.outcome }}
           LOCAL: ${{ steps.local.outcome }}
+          # 키가 없어 건너뛴 경우를 성공과 구분한다
         run: |
+          [ -f data/local-series.json ] || LOCAL=waiting-for-key
           printf '{"checked":"%s","totalProjectCost":"%s","localSeries":"%s"}\n' "$(TZ=Asia/Seoul date +%F)" "$COST" "$LOCAL" > data/last-check.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
