@@ -1,6 +1,11 @@
-name: 총사업비 자료 갱신
+name: 재정 자료 갱신
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: 시도별 시계열을 처음부터 다시 받기
+        type: boolean
+        default: false
   schedule:
     - cron: '23 1 5 * *' # 매월 5일 10:23 (한국시간)
 permissions:
@@ -10,18 +15,33 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: 수집기 시험
-        run: python3 scripts/test_update.py
-      - name: 자료 수집과 검산
+        run: python3 scripts/test_update.py && python3 scripts/test_update_local.py
+      - name: 국가 총사업비 수집과 검산
+        id: cost
+        continue-on-error: true
         env:
           OPENFISCAL_KEY: ${{ secrets.OPENFISCAL_KEY }}
         run: python3 scripts/update.py
-      - name: 바뀐 자료 올리기
+      - name: 시도별 장기 시계열 수집과 검산
+        id: local
+        continue-on-error: true
+        env:
+          FULL: ${{ inputs.full && '1' || '' }}
+        run: python3 scripts/update_local.py
+      - name: 바뀐 자료와 점검 기록 올리기
+        env:
+          COST: ${{ steps.cost.outcome }}
+          LOCAL: ${{ steps.local.outcome }}
         run: |
+          printf '{"checked":"%s","totalProjectCost":"%s","localSeries":"%s"}\n' "$(TZ=Asia/Seoul date +%F)" "$COST" "$LOCAL" > data/last-check.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || { git commit -m "총사업비 자료 갱신 $(date +%F)"; git push; }
+          git diff --cached --quiet || { git commit -m "재정 자료 점검 $(TZ=Asia/Seoul date +%F)"; git push; }
+      - name: 실패 알림
+        if: steps.cost.outcome == 'failure' || steps.local.outcome == 'failure'
+        run: exit 1

@@ -36,6 +36,17 @@ button,select{font:inherit;min-height:44px;border:1px solid var(--ink);backgroun
 <p>1인당 금액이 높다고 ‘더 받았다’고 바로 말할 수는 없습니다. 인구가 적고 면적이 넓을수록 도로·상하수도·행정의 고정비를 나눌 사람이 적습니다. 고령 인구가 많으면 기초연금 같은 보조사업도 커집니다. 보통교부세는 애초에 재정력이 약한 곳을 채우는 제도입니다.</p>
 <p>반대로 배율이 1보다 낮은 경기·세종·대전에서는 인구가 느는 속도를 예산이 따라가는지가 쟁점입니다. 이 화면은 차이의 크기를 보여줄 뿐, 적정 배분인지는 판정하지 않습니다.</p></div></div></div></section>
 
+<section id="ls" class="alt" hidden><style>#lc{width:100%;height:320px;display:block;touch-action:pan-y;cursor:crosshair}#lc text{font-size:12px;fill:var(--ink)}.ctl{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}.ln i{width:18px!important;height:3px!important;border-radius:0!important;vertical-align:middle}#ly{width:100%;accent-color:var(--ink);min-height:44px;margin:0}</style><div class="w">
+<h2 id="lh">시도별 재정의 긴 흐름</h2>
+<p class="p" id="lp"></p>
+<div class="ctl"><label for="lm">항목<select id="lm"></select></label><label for="la">지역<select id="la"></select></label><label for="lb">견줄 지역<select id="lb"></select></label></div>
+<div class="seg" id="lv"></div>
+<div class="two"><div class="col"><h3 id="lt"></h3><p class="key ln" id="lk"></p><svg id="lc" role="img" aria-label="연도별 추이. 아래 표에 같은 숫자가 있습니다"></svg>
+<label for="ly"><span id="lo"></span><input type="range" id="ly"></label><p class="s" id="lw"></p></div>
+<div class="col"><h3 id="lr"></h3><div id="lq"></div></div></div>
+<details><summary>선택한 항목의 연도별 전체 표</summary><div class="scroll"><table id="ld"></table></div></details>
+<p class="s" id="lz"></p></div></section>
+
 <section class="alt"><style>.fd{display:grid;gap:2px;padding:7px 0;border-bottom:1px solid var(--line)}.fd .n{display:flex;justify-content:space-between;gap:10px;font-size:15px}.fd .n span:last-child{font-variant-numeric:tabular-nums;font-size:14px}.fd i{display:block;height:9px;border-radius:0 3px 3px 0}.fd .a{background:var(--old)}.fd .z{background:var(--lo)}label{font-weight:500;display:grid;gap:4px}</style><div class="w">
 <h2>지방 지출의 3분의 1은 복지, SOC 몫은 줄었다</h2>
 <p class="p">2015년과 2025년 결산을 비교하면 사회복지는 26.0%에서 32.7%로 커졌습니다. SOC(교통·물류 + 국토·지역개발)는 16.6%에서 14.2%로 줄었습니다. 금액은 둘 다 늘었습니다.</p>
@@ -59,9 +70,9 @@ button,select{font:inherit;min-height:44px;border:1px solid var(--ink);backgroun
 <li>시도 금액은 본청과 시군구를 합치고 내부 거래를 뺀 순계, 당초예산 기준입니다. 교육청 예산은 별도라 빠져 있습니다. 2026년 보통교부세는 최종 교부액 기준입니다.</li>
 <li>인구비례 배율 = 그 지역의 돈 비중 ÷ 인구 비중. 1.5면 인구 몫보다 50% 많다는 뜻입니다.</li>
 <li>1인당 예산은 직전 연도 말, 1인당 결산은 그해 말 주민등록인구로 나눴습니다. 외국인과 통근 인구는 빠집니다.</li>
-<li>결산은 추경과 이월이 들어가 당초예산보다 큽니다. 두 금액을 이어서 증감률을 내지 마세요.</li>
+<li>결산은 추경과 이월이 들어가 당초예산보다 큽니다. 당초예산과 결산을 이어서 증감률을 내지 마세요.</li>
 <li>세종은 시군구가 없는 단층 단체이고, 제주는 보통교부세를 법정률로 받습니다. 두 곳은 다른 시도와 구조가 다릅니다.</li>
-<li>2023·2024년은 시도별 표를 같은 기준으로 확보하지 못해 비웠습니다.</li></ul>
+<li>맨 위 지도의 당초예산은 2022·2025·2026년만 있습니다. 2023·2024년은 같은 기준의 시도별 표를 확보하지 못했습니다.</li></ul>
 <ul><li>세출예산·국고보조금·보통교부세: 국회예산정책처 「대한민국 지방재정」 <a href="http://www.shinkim.com/newsletter/2022/GA/2022_vol155/links/2022_vol155_404.pdf">2022</a>, <a href="https://www.nabo.go.kr/board/file/down.do?fid=33318770">2025</a>, <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319542">2026</a></li>
 <li>분야별 결산, 총사업비현황: <a href="https://www.openfiscaldata.go.kr/op/ko/sd/UOPKOSDA01">모두의 재정 재정상세통계</a>(2026.12.25 조회). 결산은 지방재정365 자료 9,153건(2025년)과 8,488건(2015년)을 시도로 합산했습니다.</li>
 <li>중앙정부 분야별 예산: 국회예산정책처 <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319629">「2027년도 예산안 분야별 재원 배분 분석」</a></li>
@@ -112,5 +123,45 @@ const soc=()=>{const s=$('soc'),W=s.clientWidth,o=[[2022,28],[2023,25],[2024,26.
 const op=R.map((r,i)=>`<option value="${i}">${r}</option>`).join('');$('ca').innerHTML=$('cb').innerHTML=op;$('ca').value=R.indexOf('전남');$('cb').value=R.indexOf('경기');
 const cp=()=>{const a=+$('ca').value,b=+$('cb').value,dep=i=>(D.sub[2026][i]+D.grt[2026][i])/D.exp[2026][i]*100,q=(i,k)=>D.a25[i][k]/D.pop[2025][i]*1e4,so=i=>q(i,4)+q(i,5),w=x=>n0(x)+'만 원',pc=x=>x.toFixed(1)+'%',rows=[['인구, 2025년 말',i=>(D.pop[2025][i]/1e4).toFixed(1)+'만 명'],['세출예산 총액, 2026',i=>jo(D.exp[2026][i])],['1인당 세출예산, 2026',i=>w(val('exp','pc',2026,i))],['1인당 국고보조금, 2026',i=>w(val('sub','pc',2026,i))],['1인당 보통교부세, 2026',i=>w(val('grt','pc',2026,i))],['중앙에서 온 돈 비중, 2026',i=>pc(dep(i))],['1인당 사회복지, 2025 결산',i=>w(q(i,10))],['1인당 SOC, 2025 결산',i=>w(so(i))],['1인당 산업·중소기업, 2025 결산',i=>w(q(i,11))],['1인당 농림해양수산, 2025 결산',i=>w(q(i,7))],['사회복지 비중, 2015 → 2025',i=>pc(D.a15[i][10]/D.a15[i][0]*100)+' → '+pc(D.a25[i][10]/D.a25[i][0]*100)]];$('cp').innerHTML=`<tr><th></th><th>${R[a]}</th><th>${R[b]}</th></tr>`+rows.map(([n,f])=>`<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')};$('ca').onchange=$('cb').onchange=cp;cp();
 $('dt').innerHTML='<tr><th class="name">시도</th>'+Object.keys(SN).flatMap(k=>Y.map(y=>`<th>${SN[k].replace('지방 ','')} ${y}</th>`)).join('')+[2015,2021,2024,2025].map(y=>`<th>인구 ${y}말</th>`).join('')+[2015,2025].flatMap(y=>F.map(f=>`<th>${y} 결산 ${f}</th>`)).join('')+'</tr>'+R.map((r,i)=>`<tr><td class="name">${r}</td>${Object.keys(SN).flatMap(k=>Y.map(y=>D[k][y][i])).concat([2015,2021,2024,2025].map(y=>D.pop[y][i]),D.a15[i],D.a25[i]).map(x=>`<td>${n0(x)}</td>`).join('')}</tr>`).join('');
+// 장기 시계열
+const long=J=>{const S=J.series,soc=v=>v.교통.map((x,i)=>x==null?null:x+v.국토[i]),
+M={exp:['세출 결산','kind',v=>v.세출],grt:['지방교부세','rev',v=>v.교부세],sub:['국고보조금','rev',v=>v.국고보조금],...(Object.values(S.kind).some(v=>v.시설비)?{cap:['시설비(건설·보수 공사비)','kind',v=>v.시설비]}:{}),soc:['SOC(교통 + 국토)','func',soc],...Object.fromEntries(fi.filter(([f])=>f!='기타').map(([f])=>['f'+f,[FN[f],'func',v=>v[f]]]))};
+const V={k:'인구비례 배율',pc:'1인당',s:'세출 중 비중',t:'총액'},z={m:'exp',v:'pc',a:R.indexOf('전남'),b:-1,y:0};
+const ad=a=>{const o=a.filter(x=>x!=null);return o.length?sum(o):null},ex=y=>S.kind[y]?.세출;
+const pick=(a,i)=>i<0?ad(a):a[i];
+const raw=y=>{const s=S[M[z.m][1]][y];return s&&M[z.m][2](s)||null};
+const at=(y,i)=>{const d=raw(y),p=S.pop[y];if(!d||!p)return null;const x=pick(d,i);if(x==null)return null;const c=x/pick(p,i)*1e4;return z.v=='t'?x:z.v=='pc'?c:z.v=='s'?x/pick(ex(y),i)*100:c/(ad(d)/ad(p)*1e4)};
+const ft=x=>x==null?'없음':z.v=='t'?jo(x):z.v=='pc'?(x<10?x.toFixed(1):n0(x))+'만 원':z.v=='s'?x.toFixed(1)+'%':x.toFixed(2)+'배';
+const nm=i=>i<0?'전국':R[i];
+$('lm').innerHTML=Object.entries(M).map(([k,m])=>`<option value="${k}">${m[0]}</option>`).join('');
+const os=R.map((r,i)=>`<option value="${i}">${r}</option>`).join('');$('la').innerHTML=os;$('lb').innerHTML='<option value="-1">전국 17개 시도</option>'+os;$('la').value=z.a;
+let ys=[],X;
+const draw=()=>{const s=$('lc'),W=s.clientWidth,H=320,B=H-28,l=46;if(!W)return;const all=R.map((_,i)=>ys.map(y=>at(y,i))),na=ys.map(y=>at(y,-1)),keep=z.v=='t'?[...all[z.a],...ys.map(y=>at(y,z.b)).filter(()=>z.b>=0),...all.flat()]:[...all.flat(),...na],mx=Math.max(...keep.filter(x=>x!=null)),st=(q=>{const p=10**Math.floor(Math.log10(q));return[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=q)})(mx/4),top=Math.ceil(mx/st-1e-9)*st;
+X=i=>l+i/(ys.length-1)*(W-l-10);const Yy=v=>B-v/top*(B-14),path=a=>{let d='',on=0;a.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Yy(v).toFixed(1);on=1});return d};
+const tick=v=>z.v=='t'?+(v/1e4).toFixed(1)+'조':z.v=='s'?+v.toFixed(1)+'%':z.v=='k'?+v.toFixed(2):n0(v),step=Math.ceil(ys.length/(W<520?5:9)),yi=ys.indexOf(z.y);
+let h='';for(let v=0;v<=top+1e-9;v+=st)h+=`<line x1="${l}" x2="${W-6}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="var(--line)" stroke-width="${v?.7:1.4}"/><text x="${l-7}" y="${Yy(v)+4}" text-anchor="end">${tick(v)}</text>`;
+ys.forEach((y,i)=>{if((ys.length-1-i)%step==0)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i==ys.length-1?'end':'middle'}">${y}</text>`});
+h+=`<line x1="${X(yi)}" x2="${X(yi)}" y1="10" y2="${B}" stroke="var(--ink)" stroke-width="1"/>`;
+all.forEach((a,i)=>{if(i!=z.a&&i!=z.b)h+=`<path d="${path(a)}" fill="none" stroke="var(--old)" stroke-width="1" opacity=".45"/>`});
+const main=[[z.b,'lo'],[z.a,'hi']].filter(([i])=>!(i<0&&z.v=='t'));
+main.forEach(([i,c])=>{const a=i<0?na:all[i];h+=`<path d="${path(a)}" fill="none" stroke="var(--${c})" stroke-width="2.6" stroke-linejoin="round" ${c=='lo'?'stroke-dasharray="7 4"':''}/>`;if(a[yi]!=null)h+=`<circle cx="${X(yi)}" cy="${Yy(a[yi])}" r="5" fill="var(--${c})" stroke="var(--st)" stroke-width="2"/>`});
+s.innerHTML=h;
+$('lk').innerHTML=[[z.a,'hi'],[z.b,'lo']].map(([i,c])=>`<span><i style="background:${c=='lo'?'repeating-linear-gradient(90deg,var(--lo) 0 6px,transparent 6px 9px)':'var(--hi)'}"></i>${nm(i)} <b>${ft(at(z.y,i))}</b></span>`).join('')+'<span><i style="background:var(--old);opacity:.6"></i>다른 시도</span>'};
+const rank=()=>{const o=R.map((r,i)=>[i,at(z.y,i)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]),m=o[0][1],n=z.v=='t'?null:at(z.y,-1);$('lr').textContent=`${z.y}년 순위`;$('lq').innerHTML=o.map(([i,x])=>`<button class="b${i==z.a?' on':''}" data-i="${i}"><span>${R[i]}</span><span class="t"><i style="width:${x/m*100}%;background:var(--${i==z.a?'hi':'lo'})"></i>${n?`<u style="left:${n/m*100}%"></u>`:''}</span><span class="v">${ft(x)}</span></button>`).join('')};
+const text=()=>{const a=ys.find(y=>at(y,z.a)!=null),b=ys.at(-1),p=at(a,z.a),q=at(b,z.a);$('lt').textContent=`${M[z.m][0]}, ${V[z.v]}`;$('lo').textContent=`${z.y}년 (그래프를 누르거나 밀어서 바꾸기)`;
+$('lw').textContent=`${R[z.a]}: ${a}년 ${ft(p)}에서 ${b}년 ${ft(q)}${z.v=='t'||z.v=='pc'?`로 ${(q/p).toFixed(1)}배. 연평균 ${((Math.pow(q/p,1/(b-a))-1)*100).toFixed(1)}% 증가입니다.`:'로 바뀌었습니다.'}${z.v=='t'&&z.b<0?' 총액 그래프에는 크기가 너무 달라 전국 선을 넣지 않았습니다.':''}`.replace(/-(\d+\.\d)% 증가/,'$1% 감소')};
+const table=()=>{$('ld').innerHTML='<tr><th>연도</th><th>전국</th>'+R.map(r=>`<th>${r}</th>`).join('')+'</tr>'+[...ys].reverse().map(y=>`<tr><td>${y}</td>${[-1,...R.keys()].map(i=>`<td style="white-space:nowrap;font-size:13px">${ft(at(y,i)).replace('만 원','')}</td>`).join('')}</tr>`).join('')};
+const year=()=>{$('ly').value=z.y;draw();rank();text()};
+const all=()=>{ys=Object.keys(S[M[z.m][1]]).filter(y=>S.pop[y]&&raw(y)&&ex(y)).map(Number);if(!ys.includes(z.y))z.y=ys.at(-1);$('ly').min=ys[0];$('ly').max=ys.at(-1);year();table()};
+seg('lv',Object.entries(V),()=>z.v,k=>{z.v=k;all()});
+$('lm').onchange=e=>{z.m=e.target.value;all()};$('la').onchange=e=>{z.a=+e.target.value;year()};$('lb').onchange=e=>{z.b=+e.target.value;year()};$('ly').oninput=e=>{z.y=+e.target.value;year()};
+$('lq').onclick=e=>{const b=e.target.closest('[data-i]');if(b){z.a=+b.dataset.i;$('la').value=z.a;year()}};
+const mv=e=>{const x=e.clientX-$('lc').getBoundingClientRect().left;let j=0;ys.forEach((_,i)=>{if(Math.abs(X(i)-x)<Math.abs(X(j)-x))j=i});if(ys[j]!=z.y){z.y=ys[j];year()}};$('lc').onpointermove=mv;$('lc').onpointerdown=mv;
+$('ls').hidden=false;all();
+const y0=ys[0],y1=ys.at(-1),e0=at(y0,-1),e1=at(y1,-1);$('lh').textContent=`${y0}년부터 ${y1}년까지, 1인당 지방 세출은 ${(e1/e0).toFixed(1)}배가 됐다`;
+$('lp').textContent=`전국 1인당 결산액이 ${n0(e0)}만 원에서 ${n0(e1)}만 원으로 늘었습니다. 물가를 반영하지 않은 금액이라, 지역 간 차이를 볼 때는 인구비례 배율이 더 알맞습니다.`;
+$('lz').innerHTML='이 구역은 모두 <b>결산 순계</b>라서 위쪽 당초예산과 금액이 다릅니다. 지방교부세는 보통·특별·부동산·소방안전 교부세를 합친 값입니다. 2004년까지 있던 지방양여금은 빠져 있어, 2005년에 교부세와 보조금이 늘어난 데에는 제도 개편 효과가 섞여 있습니다. 분야별 자료는 2010년부터, 세종은 2012년부터 있습니다. 세종 출범 때 충남 연기군 등이 옮겨 갔습니다. '+`지방재정365 OpenAPI에서 ${J.updated}에 확인했고 매월 5일 다시 확인합니다.${J.revisions.length?` 지금까지 원자료가 고쳐진 연도 ${J.revisions.length}건을 반영했습니다.`:''}`;
+new ResizeObserver(draw).observe($('lc'))};
+fetch('data/local-series.json').then(r=>r.ok?r.json():Promise.reject()).then(long).catch(()=>{});
 const ro=new ResizeObserver(()=>{db();soc()});ro.observe($('soc'));
 }</script></body></html>
